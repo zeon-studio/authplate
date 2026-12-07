@@ -6,8 +6,8 @@
   "license": "MIT",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/jsonGenerator.mjs && next dev",
+    "build": "node scripts/jsonGenerator.mjs && next build",
     "start": "next start",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "format": "prettier -w ./src",
