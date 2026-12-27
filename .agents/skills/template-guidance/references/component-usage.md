@@ -11,7 +11,6 @@ Components are grouped into three primary folders within `src/layouts/`:
 
 Additional component locations:
 - **`src/layouts/components/Form/`**: Auth-related form components (LoginForm, RegistrationForm, OtpVerifyForm, ForgotPasswordForm).
-- **`src/layouts/components/payment/`**: Payment-related components.
 - **`src/layouts/helpers/`**: Utility components (Announcement bar, etc.).
 - **`src/layouts/shortcodes/`**: MDX shortcode components.
 
@@ -83,8 +82,8 @@ Located in `src/layouts/components/SubmitButton.tsx`.
 
 #### `<PricingCard />`
 Located in `src/layouts/components/PricingCard.tsx`.
-- **Purpose**: Displays a pricing tier with features and checkout button.
-- **Usage**: Used in pricing pages and the protected checkout flow.
+- **Purpose**: Displays a pricing tier with its features and a contact button.
+- **Usage**: Used on the pricing homepage.
 
 ### shadcn/ui Components (`src/layouts/components/ui/`)
 

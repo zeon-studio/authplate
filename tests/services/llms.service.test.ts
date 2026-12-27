@@ -110,7 +110,6 @@ describe("markdown rewrites", () => {
     const paths = [
       ...config.llms.exclude,
       "/dashboard/billing",
-      "/checkout/success",
       "/dashboard-guide",
     ];
     for (const path of paths) {

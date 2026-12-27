@@ -14,7 +14,6 @@ interface HeaderActionsProps {
     pagination: number;
     summary_length: number;
     blog_folder: string;
-    payment: string;
   };
 }
 

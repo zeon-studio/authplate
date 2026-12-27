@@ -1,32 +1,41 @@
-import { sendOtp } from "@/app/actions/otp";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { useMutation } from "@/hooks/useMutation";
+import { emailOtp } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils/shadcn";
-import { useEffect, useRef, useState } from "react";
-import { Input } from "./ui/input";
+import { useEffect, useState } from "react";
 
 export function OtpTimer({
   email,
+  type,
   className,
 }: {
   email: string;
+  type: "email-verification" | "forget-password";
   className?: string;
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
   const [minutes, setMinutes] = useState(2);
   const [seconds, setSeconds] = useState(59);
 
-  const { action, isPending } = useMutation(sendOtp, {
-    onSuccess() {
-      setMinutes(2);
-      setSeconds(59);
-      toast.success("OTP Sent!");
-    },
-    onError({ error }) {
-      toast.error(error.message || "Something went Wrong!");
-    },
-  });
+  const [isPending, setIsPending] = useState(false);
+
+  const resendOtp = async () => {
+    await emailOtp.sendVerificationOtp(
+      { email, type },
+      {
+        onRequest: () => setIsPending(true),
+        onSuccess: () => {
+          setIsPending(false);
+          setMinutes(2);
+          setSeconds(59);
+          toast.success("OTP Sent!");
+        },
+        onError: (ctx) => {
+          setIsPending(false);
+          toast.error(ctx.error.message || "Something went Wrong!");
+        },
+      },
+    );
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -60,27 +69,15 @@ export function OtpTimer({
             {seconds < 10 ? `0${seconds}` : seconds}
           </p>
         )}
-        <form
-          ref={formRef}
-          id="otpGenarator"
-          action={action}
-          className="ml-auto"
+        <Button
+          type="button"
+          variant="link"
+          className="ml-auto cursor-pointer"
+          disabled={minutes !== 0 || seconds !== 0 || isPending}
+          onClick={resendOtp}
         >
-          <Input type="hidden" name="email" value={email} />
-          <Button
-            type="button"
-            variant="link"
-            className="ml-auto cursor-pointer"
-            disabled={minutes !== 0 || seconds !== 0 || isPending}
-            onClick={() => {
-              if (formRef.current) {
-                formRef.current.requestSubmit();
-              }
-            }}
-          >
-            Resend
-          </Button>
-        </form>
+          Resend
+        </Button>
       </div>
     </>
   );

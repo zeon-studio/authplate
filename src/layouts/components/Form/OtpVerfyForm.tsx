@@ -179,6 +179,7 @@ const OtpVerifyForm = ({ email, password }: TOtpVerifyFormProps) => {
 
         <OtpTimer
           email={email}
+          type={isForgotPassword ? "forget-password" : "email-verification"}
           className="absolute left-0 bottom-11.75 w-full"
         />
       </Form>

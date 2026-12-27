@@ -2,5 +2,8 @@
 publish = ".next"
 command = "pnpm build"
 
+[build.environment]
+NODE_VERSION = "24"
+
 [functions]
 included_files = ["src/content/**"]

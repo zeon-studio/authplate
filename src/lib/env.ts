@@ -21,12 +21,6 @@ const envSchema = z.object({
   SENDER_EMAIL: z.string().email(),
   SENDER_PASSWORD: z.string().min(1),
 
-  // Paddle
-  PADDLE_API_KEY: z.string().min(1),
-  PADDLE_CLIENT_TOKEN: z.string().min(1),
-  PADDLE_NOTIFICATION_WEBHOOK_SECRET: z.string().min(1),
-  NEXT_PUBLIC_PADDLE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
-
   // Rate limiting
   RATELIMIT_WINDOW: z.coerce.number().positive().default(10),
   RATELIMIT_MAX: z.coerce.number().positive().default(100),

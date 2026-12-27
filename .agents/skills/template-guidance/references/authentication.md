@@ -27,11 +27,13 @@ This is the **central configuration hub** for Better Auth. It exports a single `
 
 ### Database Adapter
 
-Uses `prismaAdapter` with PostgreSQL:
+Uses `prismaAdapter` from `@prisma/orm-better-auth` (not `better-auth/adapters/prisma`, which only supports Prisma 7 and older) with the client from `src/lib/prisma.ts`:
 
 ```ts
-database: prismaAdapter(prisma, { provider: "postgresql" }),
+database: prismaAdapter(db),
 ```
+
+The adapter supports Better Auth 1.7.x, so `better-auth` is pinned with `~`.
 
 ### Session Configuration
 
@@ -262,7 +264,7 @@ The `(dashboard)` layout automatically protects all child routes:
 export default async function DashboardLayout({ children }) {
   const session = await getServerAuth();
   if (!session) {
-    redirect("/sign-in");
+    redirect("/signin");
   }
   return (/* sidebar + children */);
 }
@@ -287,7 +289,7 @@ export default async function Page() {
 
 ## Database Schema (Prisma)
 
-Better Auth requires these core models (defined in `prisma/schema.prisma`):
+Better Auth requires these core models (defined in `src/prisma/contract.prisma`):
 
 | Model          | Purpose                                                                                       |
 | -------------- | --------------------------------------------------------------------------------------------- |
@@ -300,15 +302,14 @@ Custom application models:
 
 | Model             | Purpose                                                              |
 | ----------------- | -------------------------------------------------------------------- |
-| `OtpVerification` | Stores OTP tokens with expiry, linked to users                       |
-| `Subscription`    | User subscriptions (Paddle/Stripe) with status, billing cycle, dates |
+| `Subscription`    | User subscriptions with status, billing cycle, dates |
 | `Payment`         | Payment transaction records with amounts, fees, currency             |
 
 ### After Schema Changes
 
 ```bash
-pnpm db:migrate    # Create migration + apply
-pnpm db:generate   # Regenerate Prisma client
+pnpm db:plan --name <name>   # Regenerate the contract + write a migration
+pnpm db:migrate              # Apply it
 ```
 
 ---
@@ -369,7 +370,7 @@ Required auth-related environment variables (see `.env.example`):
 
 1. Add credentials to `.env`:
 
-   ```
+   ```txt
    DISCORD_CLIENT_ID="..."
    DISCORD_CLIENT_SECRET="..."
    ```
@@ -392,8 +393,8 @@ Required auth-related environment variables (see `.env.example`):
 
 ### Adding a Custom User Field
 
-1. Add the field to `prisma/schema.prisma` → `User` model.
-2. Run `pnpm db:migrate` and `pnpm db:generate`.
+1. Add the field to `src/prisma/contract.prisma` → `User` model.
+2. Run `pnpm db:plan --name <name>` and `pnpm db:migrate`.
 3. Add the field in `src/lib/auth/auth.ts` → `user.additionalFields`:
 
    ```ts
@@ -441,7 +442,7 @@ export default function ProfileWidget() {
 - **DO NOT** call `getServerAuth()` in client components. Use `useSession()` instead.
 - **DO NOT** call `useSession()` in Server Components. Use `getServerAuth()` instead.
 - **DO NOT** create custom auth API routes. Better Auth handles everything through the `[...all]` catch-all route.
-- **DO NOT** edit the Prisma-generated client in `src/generated/`. Run `pnpm db:generate` after schema changes.
+- **DO NOT** edit `src/prisma/contract.json` or `src/prisma/contract.d.ts`. Run `pnpm db:generate` after schema changes.
 - **DO NOT** store raw OTP codes in the database. The `emailOTP` plugin uses hashed storage (`storeOTP: "hashed"`).
 - **DO NOT** hardcode auth-related URLs. Use `BETTER_AUTH_URL` from environment variables.
 - **DO NOT** bypass the Zod validation schemas. Auth middleware automatically validates signups and OTP verifications.

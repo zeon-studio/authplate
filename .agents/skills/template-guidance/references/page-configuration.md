@@ -14,7 +14,7 @@ This is the master configuration file for the site.
 
 - **`site`**: Contains basic site info like `title`, `base_url`, `favicon`, `logo` paths, `logo_darkmode`, and logo dimensions.
 - **`announcement`**: Controls the announcement banner (`enable`, `content` HTML, `expire_days`).
-- **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light/system), `pagination` limits, `blog_folder`, and `payment` provider (e.g., `"paddle"`).
+- **`settings`**: Controls feature flags like `search`, `sticky_header`, `theme_switcher`, `default_theme` (dark/light/system), `pagination` limits, and `blog_folder`.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
 - **`navigation_button`**: Controls the header CTA button (`enable`, `label`, `link`).
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
@@ -36,13 +36,9 @@ A **TypeScript** file (not JSON) that defines social media links and their icons
 - Used by the `<Social />` component.
 - To add or remove a social link, edit this TypeScript file directly.
 
-### `src/config/paddle.ts`
+### `src/config/pricing.ts`
 
-Paddle payment integration configuration (pricing tier IDs, etc.).
-
-### `src/config/stripe.ts`
-
-Stripe payment integration configuration (if using Stripe instead of Paddle).
+Pricing tiers shown on the homepage. No payment provider is connected, so the buttons link to `/contact`.
 
 ## SEO Metadata
 

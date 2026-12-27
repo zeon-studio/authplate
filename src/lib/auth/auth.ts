@@ -1,18 +1,16 @@
 import { mailSender } from "@/app/actions/sender";
+import { prismaAdapter } from "@prisma/orm-better-auth";
 import bcryptjs from "bcryptjs";
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
-import { prisma } from "../prisma";
+import { db } from "../prisma";
 import { userSchema } from "../validation/user.schema";
 import { otpVerifySchema } from "./server-validation-schema";
 
 export const auth = betterAuth({
-  database: prismaAdapter(prisma, {
-    provider: "postgresql",
-  }),
+  database: prismaAdapter(db),
   // to modify user data before create or update
   databaseHooks: {
     user: {
@@ -138,15 +136,6 @@ export const auth = betterAuth({
         type: "string",
         input: true,
       },
-      // verifications: {
-      //   type: "string[]",
-      //   required: false,
-      //   input: true,
-      //   reference: {
-      //     model: "OtpVerification", // table name to reference
-      //     field: "_id", // field name to reference
-      //   },
-      // },
       // subscriptions: {
       //   type: "string[]",
       //   required: false,
@@ -271,9 +260,14 @@ export const auth = betterAuth({
       clientId: process.env.GITHUB_CLIENT_ID as string,
       clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
       mapProfileToUser: (profile) => {
+        // GitHub users can leave their display name empty
+        const [firstName, ...lastName] = (profile.name || profile.login).split(
+          " ",
+        );
         return {
-          name: profile.name.split(" ")[0],
-          lastName: profile.name.split(" ")[1],
+          name: firstName, // aliased as firstName
+          firstName,
+          lastName: lastName.join(" "),
           provider: "Github",
         };
       },

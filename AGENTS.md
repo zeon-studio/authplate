@@ -29,11 +29,11 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
 - **Content Collections (Git-based CMS):** [`references/content-management.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/content-management.md) — Markdown/MDX frontmatter schemas, file naming, and images in `src/content/`.
 - **Global Configuration:** [`references/page-configuration.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/page-configuration.md) — Site settings, menus, social links, and SEO in `src/config/`.
 - **System Architecture & Data Flow:** [`references/project-architecture.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/project-architecture.md) — Directory layout, build pipeline, safe vs protected files.
-- **Script Run Precedence:** [`references/script-usage.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/script-usage.md) — Command execution order (`pnpm install` ➔ `pnpm db:generate` ➔ `pnpm db:push`/`migrate` ➔ `pnpm dev`).
+- **Script Run Precedence:** [`references/script-usage.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/script-usage.md) — Command execution order (`pnpm install` ➔ `pnpm db:migrate` ➔ `pnpm dev`).
 - **Styling & Theming:** [`references/styling-and-theming.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/styling-and-theming.md) — Tailwind v4 CSS-driven configuration, two-layer CSS variables (`theme.css` and `variables.css`), and dark mode via `next-themes`.
 - **Authentication & Security:** [`references/authentication.md`](file:///Users/somrat/Development/Boilerplates/authplate/.agents/skills/template-guidance/references/authentication.md) — Better Auth server setup, client hooks, Server Component helpers, and OTP verification.
 
-*Additional specialized skills in `.agents/skills/` include:* `better-auth-best-practices`, `better-auth-security-best-practices`, `email-and-password-best-practices`, `two-factor-authentication-best-practices`, `paddle-*`, and `shadcn`.
+*Additional specialized skills in `.agents/skills/` include:* `better-auth-best-practices`, `better-auth-security-best-practices`, `email-and-password-best-practices`, `two-factor-authentication-best-practices`, and `shadcn`.
 
 ---
 
@@ -41,20 +41,19 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
 
 - **Framework & Runtime:** Next.js 16 (App Router, Turbopack, React 19, TypeScript strict).
 - **Authentication (Better Auth):**
-  - **Server Config:** [`src/lib/auth/auth.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/auth/auth.ts) — Configures Prisma adapter, email/password (with bcrypt), OTP verification plugin, Next.js cookies, and Google/GitHub OAuth providers.
+  - **Server Config:** [`src/lib/auth/auth.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/auth/auth.ts) — Configures the Prisma adapter (`@prisma/orm-better-auth`), email/password (with bcrypt), OTP verification plugin, Next.js cookies, and Google/GitHub OAuth providers.
   - **Client Interface:** [`src/lib/auth/auth-client.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/auth/auth-client.ts) — Exports hooks and client methods (`useSession`, `signIn`, `signUp`, `signOut`, `emailOtp`, etc.).
   - **Server Helper:** [`src/lib/auth/auth-server.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/auth/auth-server.ts) — Exports `getServerAuth()` for Server Components and Server Actions.
   - **API Catch-All Route:** [`src/app/api/auth/[...all]/route.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/app/api/auth/[...all]/route.ts) — Serves all Better Auth endpoints via `toNextJsHandler(auth)`.
   - **Validation Schemas:** [`src/lib/validation/user.schema.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/validation/user.schema.ts) & [`otp.schema.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/validation/otp.schema.ts) via Zod.
-- **Database & Prisma ORM:**
-  - **Database:** PostgreSQL (Neon / Supabase / standard PostgreSQL) configured via `DATABASE_URL` in `.env`.
-  - **Schema:** [`prisma/schema.prisma`](file:///Users/somrat/Development/Boilerplates/authplate/prisma/schema.prisma) with models for `User`, `Session`, `Account`, `Verification`, `OtpVerification`, `Subscription`, and `Payment`.
-  - **Client Singleton:** [`src/lib/prisma.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/prisma.ts) using `@prisma/adapter-pg`.
-  - **Generated Output:** `src/generated/prisma/` — **NEVER edit files in `src/generated/` manually.** Run `pnpm db:generate` to regenerate after schema edits.
+- **Database & Prisma ORM 8:**
+  - **Database:** PostgreSQL 15+ (Neon / Supabase / standard PostgreSQL) configured via `DATABASE_URL` in `.env`.
+  - **Schema:** [`src/prisma/contract.prisma`](file:///Users/somrat/Development/Boilerplates/authplate/src/prisma/contract.prisma) with models for `User`, `Session`, `Account`, `Verification`, `Subscription`, and `Payment`.
+  - **Client Singleton:** [`src/lib/prisma.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/prisma.ts) exports `db`, built with `@prisma/orm-postgres`. Query it as `db.orm.public.User.where({ email }).first()`; the Prisma 7 API (`prisma.user.findUnique`) no longer exists.
+  - **Generated Output:** `src/prisma/contract.json` and `src/prisma/contract.d.ts` (both committed) — **NEVER edit them manually.** Run `pnpm db:generate` to regenerate after schema edits.
 - **Billing & Subscriptions:**
-  - **Paddle Billing V2:** Integration with `@paddle/paddle-node-sdk` and `@paddle/paddle-js`.
-  - Webhook listener at [`src/app/api/paddlehooks/route.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/app/api/paddlehooks/route.ts).
-  - Configuration in [`src/config/paddle.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/config/paddle.ts) (and [`src/config/stripe.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/config/stripe.ts) for optional Stripe support).
+  - No payment provider is connected. Pricing tiers live in `src/config/pricing.ts`; the `Subscription` and `Payment` models feed the dashboard pages.
+  - `src/lib/utils/stripe.ts` and `src/lib/utils/getStripe.ts` create the Stripe clients but nothing uses them yet.
 - **Content Engine (Git-based CMS):**
   - Content collections located in `src/content/` (`about`, `blog`, `contact`, `homepage`, `pages`, `pricing`, `sections`).
   - Rendered dynamically via catch-all `src/app/[regular]/page.tsx` and `src/app/blog/` using `gray-matter`, `next-mdx-remote`, and `marked`.
@@ -94,7 +93,7 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
   - *Layout Guard:* [`src/app/(dashboard)/layout.tsx`](file:///Users/somrat/Development/Boilerplates/authplate/src/app/(dashboard)/layout.tsx) automatically invokes `getServerAuth()` and redirects unauthenticated users to `/signin`.
   - *Sidebar Menu:* Configured centrally in [`src/config/menu.json`](file:///Users/somrat/Development/Boilerplates/authplate/src/config/menu.json) under the `dashboard` array.
 - **Protected Standalone Routes (`src/app/(protected)/`):**
-  - Checkout flow (`/checkout`) requiring auth but using a dedicated full-width container rather than the dashboard sidebar.
+  - Pricing homepage (`/`) requiring auth but without the dashboard sidebar.
 - **Content & Marketing Routes:**
   - Blog: `src/app/blog/` (blog listing and dynamic post reader)
   - About: `src/app/about/`
@@ -107,12 +106,10 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
 
 - **Server Actions (`src/app/actions/`):** Primary mechanism for mutations and form handling:
   - User updates and profile management: `src/app/actions/user/`
-  - OTP creation and verification: `src/app/actions/otp/`
   - Email dispatching via Nodemailer: `src/app/actions/sender/`
-  - Paddle subscriptions and checkout: `src/app/actions/paddle/`, `src/app/actions/subscriptions/`
+  - Subscription and payment queries: `src/app/actions/subscriptions/`
 - **API Route Handlers (`src/app/api/`):** Reserved for external webhooks and auth:
   - Better Auth catch-all: `src/app/api/auth/[...all]/route.ts`
-  - Paddle webhook processing: `src/app/api/paddlehooks/route.ts`
 
 ---
 
@@ -124,15 +121,14 @@ When setting up or modifying database models, follow this exact sequence:
 
    ```bash
    pnpm install
-   pnpm db:generate
-   pnpm db:push       # or pnpm db:migrate
+   pnpm db:migrate    # on an empty database
    pnpm dev
    ```
 
 2. **Schema Changes:**
-   - Edit [`prisma/schema.prisma`](file:///Users/somrat/Development/Boilerplates/authplate/prisma/schema.prisma)
-   - Apply migration: `pnpm db:migrate` (or `pnpm db:push` for fast prototyping)
-   - Regenerate Prisma client: `pnpm db:generate`
+   - Edit [`src/prisma/contract.prisma`](file:///Users/somrat/Development/Boilerplates/authplate/src/prisma/contract.prisma)
+   - Write and review a migration: `pnpm db:plan --name <name>` (or `pnpm db:push` for fast prototyping, which needs no migration)
+   - Apply it: `pnpm db:migrate`
 3. **Content Indexing:**
    - Run `pnpm generate-json` when updating or adding markdown content collections.
 
@@ -150,7 +146,7 @@ The test suite is partitioned into three key domains:
 - **Route & Middleware Tests (`tests/routes/`):**
   - [`proxy.routes.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/routes/proxy.routes.test.ts) — Tests proxy/middleware route access guards, public routes, and redirect flows.
 - **Service & Integration Tests (`tests/services/`):**
-  - [`paddle.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/paddle.service.test.ts) — Tests Paddle payment SDK initialization and customer portal generation.
+  - `money.service.test.ts` — Tests currency conversion and formatting.
   - [`content.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/content.service.test.ts) — Tests markdown parser, frontmatter extraction, and taxonomy helpers.
   - `llms.service.test.ts` — Tests the `llms.txt` / Markdown generator and the `Accept: text/markdown` rewrites.
 
@@ -171,7 +167,7 @@ Always run and verify before submitting changes:
 - `pnpm test` (Vitest test suite — 6 test files across `tests/contract/`, `tests/routes/`, `tests/services/`)
 - `pnpm lint` (ESLint code quality check)
 - `pnpm format` (Prettier code formatting)
-- `pnpm db:generate` (Prisma client compilation)
+- `pnpm db:generate` (Prisma contract compilation)
 - `pnpm build` (Next.js production build)
 
 <!-- BEGIN:nextjs-agent-upgrade -->

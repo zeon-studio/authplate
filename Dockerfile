@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -20,11 +20,10 @@ RUN corepack enable && corepack prepare pnpm@11.1.2 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# DATABASE_URL is required by prisma.config.ts during `prisma generate`
+# DATABASE_URL is required by the Prisma client during `next build`
 ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
 
-RUN pnpm prisma generate
 RUN pnpm build
 
 

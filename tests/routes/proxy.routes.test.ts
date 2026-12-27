@@ -1,13 +1,22 @@
+import AuthLayout from "@/app/(auth)/layout";
+import { getServerAuth } from "@/lib/auth/auth-server";
 import { proxy } from "@/proxy";
 import { NextRequest } from "next/server";
 import assert from "node:assert";
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
+
+vi.mock("@/lib/auth/auth-server", () => ({ getServerAuth: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+}));
 
 describe("Proxy & Edge Routing Test Suite", () => {
   const baseUrl = "https://authplate.test";
 
   const publicPages = ["/signin", "/signup", "/forgot-password", "/otp"];
-  const protectedPages = ["/", "/checkout", "/dashboard/settings"];
+  const protectedPages = ["/", "/dashboard/billing", "/dashboard/settings"];
 
   it("allows unauthenticated access to public auth pages", async () => {
     for (const path of publicPages) {
@@ -18,7 +27,7 @@ describe("Proxy & Edge Routing Test Suite", () => {
     }
   });
 
-  it("redirects authenticated users away from public auth pages to home", async () => {
+  it("lets public auth pages through when a session cookie is present, since it may be stale", async () => {
     for (const path of publicPages) {
       const req = new NextRequest(`${baseUrl}${path}`, {
         headers: {
@@ -26,9 +35,19 @@ describe("Proxy & Edge Routing Test Suite", () => {
         },
       });
       const res = await proxy(req);
-      assert.strictEqual(res.status, 307);
-      assert.strictEqual(res.headers.get("location"), `${baseUrl}/`);
+      assert.strictEqual(res.status, 200, `Expected pass-through for ${path}`);
+      assert.strictEqual(res.headers.get("location"), null);
     }
+  });
+
+  it("redirects from the auth layout only when the session is valid", async () => {
+    vi.mocked(getServerAuth).mockResolvedValueOnce({
+      user: { id: "user_1" },
+    } as Awaited<ReturnType<typeof getServerAuth>>);
+    await assert.rejects(AuthLayout({ children: null }), /REDIRECT \/$/);
+
+    vi.mocked(getServerAuth).mockResolvedValueOnce(null);
+    await assert.doesNotReject(AuthLayout({ children: null }));
   });
 
   it("redirects unauthenticated users from protected pages to /signin with a from= callback", async () => {

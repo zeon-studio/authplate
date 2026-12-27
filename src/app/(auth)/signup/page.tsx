@@ -30,55 +30,11 @@ export default function Register({
   }
 
   const signinWithGoogle = async () => {
-    await signIn.social(
-      {
-        provider: "google",
-        callbackURL: callbackURL || "/", // redirect after the user authenticates with the provider
-        // errorCallbackURL: "/error",
-        // newUserCallbackURL: "/welcome",
-        disableRedirect: true, // disable the automatic redirect to the provider.
-      },
-      {
-        //callbacks
-        onRequest: () => {},
-        onSuccess: () => {},
-        onError: (ctx) => {
-          // Handle the error
-          if (ctx.error.status === 403) {
-            alert("Please verify your email address");
-            return;
-          }
-          //you can also show the original error message
-          alert(ctx.error.message);
-        },
-      },
-    );
+    await signIn.social({ provider: "google", callbackURL });
   };
 
   const signinWithGithub = async () => {
-    await signIn.social(
-      {
-        provider: "google",
-        callbackURL: callbackURL || "/", // redirect after the user authenticates with the provider
-        // errorCallbackURL: "/error",
-        // newUserCallbackURL: "/welcome",
-        disableRedirect: true, // disable the automatic redirect to the provider.
-      },
-      {
-        //callbacks
-        onRequest: () => {},
-        onSuccess: () => {},
-        onError: (ctx) => {
-          // Handle the error
-          if (ctx.error.status === 403) {
-            alert("Please verify your email address");
-            return;
-          }
-          //you can also show the original error message
-          alert(ctx.error.message);
-        },
-      },
-    );
+    await signIn.social({ provider: "github", callbackURL });
   };
 
   return (

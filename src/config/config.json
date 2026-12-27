@@ -25,8 +25,7 @@
     "default_theme": "system",
     "pagination": 3,
     "summary_length": 200,
-    "blog_folder": "blog",
-    "payment": "paddle"
+    "blog_folder": "blog"
   },
 
   "params": {
@@ -55,7 +54,6 @@
       "/signin",
       "/signup",
       "/forgot-password",
-      "/checkout",
       "/dashboard",
       "/blog/page"
     ]

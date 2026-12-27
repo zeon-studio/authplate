@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getServerAuth } from "@/lib/auth/auth-server";
-import { parseMoney } from "@/lib/paddle/parseMoney";
+import { parseMoney } from "@/lib/utils/parseMoney";
 import { redirect } from "next/navigation";
 
 export default async function Billing() {

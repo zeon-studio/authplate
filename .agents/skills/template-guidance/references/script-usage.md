@@ -7,10 +7,10 @@ This skill explains the custom Node.js scripts and `pnpm` commands available in 
 When setting up the project or starting work, you **must** run scripts in a specific order:
 
 1. **Install Dependencies**: `pnpm install`
-2. **Setup Database**: `pnpm db:generate` followed by `pnpm db:push` (or `pnpm db:migrate` for existing/production-ready schemas)
+2. **Setup Database**: `pnpm db:migrate` on an empty PostgreSQL 15+ database
 3. **Start Development**: `pnpm dev`
 
-> **CRITICAL**: The database must be set up and the Prisma client generated *before* running the development server.
+> **CRITICAL**: The database must be set up *before* running the development server.
 
 ## Available pnpm Commands (`package.json`)
 
@@ -38,27 +38,33 @@ Starts the production server.
 
 #### `pnpm db:generate`
 
-Generates the Prisma client.
+Regenerates the contract files the database client reads.
 
-- **What it does**: Runs `prisma generate`, which outputs the type-safe database client to `src/generated/prisma/`. **Must be run after any changes to `prisma/schema.prisma`.**
+- **What it does**: Runs `prisma contract emit`, which writes `contract.json` and `contract.d.ts` to `src/prisma/`. Both are committed. `db:push` and `db:plan` run it for you.
 
 #### `pnpm db:push`
 
-Pushes schema changes directly to the database.
+Updates the database to match the schema.
 
-- **What it does**: Runs `prisma db push`. Best for prototyping — applies schema changes without creating migration files.
+- **What it does**: Runs `prisma contract emit` and `prisma db update`, which asks before any change that could lose data. Best for prototyping — applies schema changes without creating migration files.
+
+#### `pnpm db:plan --name <name>`
+
+Writes a database migration.
+
+- **What it does**: Runs `prisma contract emit` and `prisma migration plan`. Creates a migration in `migrations/app/` without applying it. **Use this for production-ready schema changes.**
 
 #### `pnpm db:migrate`
 
-Creates and applies a database migration.
+Applies pending migrations to the development database.
 
-- **What it does**: Runs `prisma migrate dev`. Creates a migration file in `prisma/migrations/` and applies it. **Use this for production-ready schema changes.**
+- **What it does**: Runs `prisma db migrate`, which also records the new state in `migrations/app/refs/db.json` so the next plan starts there.
 
 #### `pnpm db:migrate:prod`
 
 Applies pending migrations in production.
 
-- **What it does**: Runs `prisma migrate deploy`. Applies existing migration files without creating new ones. **Use this in CI/CD pipelines.**
+- **What it does**: Runs `prisma db migrate --no-advance-ref`. Applies existing migrations without changing any files. **Use this in CI/CD pipelines.**
 
 #### `pnpm db:studio`
 
@@ -68,10 +74,12 @@ Opens the Prisma Studio database GUI.
 
 ### Schema Changes Precedence
 
-After editing `prisma/schema.prisma`, you must apply changes to your database and regenerate the client in this exact order:
+After editing `src/prisma/contract.prisma`, run these in this exact order:
 
-1. Apply changes: `pnpm db:migrate` (or `pnpm db:push` for prototyping)
-2. Regenerate client: `pnpm db:generate`
+1. Write a migration: `pnpm db:plan --name <name>`, then review it in `migrations/app/`
+2. Apply it: `pnpm db:migrate`
+
+When prototyping, `pnpm db:push` replaces both steps.
 
 ### Testing (Vitest)
 
@@ -139,7 +147,7 @@ Strips dark mode capabilities from the template.
 
 ## Common Mistakes / What NOT to do
 
-- **DO NOT** manually edit `src/generated/prisma/`. Run `pnpm db:generate` after changing the Prisma schema instead.
-- **DO NOT** use `pnpm db:push` in production. Use `pnpm db:migrate` to create proper migration files that can be tracked in version control.
-- **DO NOT** forget to run `pnpm db:generate` after `pnpm db:migrate`. The Prisma client needs to be regenerated to reflect schema changes.
+- **DO NOT** manually edit `src/prisma/contract.json` or `src/prisma/contract.d.ts`. Run `pnpm db:generate` after changing `src/prisma/contract.prisma` instead.
+- **DO NOT** use `pnpm db:push` in production. Use `pnpm db:plan` to create proper migration files that can be tracked in version control.
+- **DO NOT** use Prisma 7 commands (`prisma generate`, `prisma migrate dev`) or its query API (`prisma.user.findUnique`). This project uses Prisma 8: `db.orm.public.User.where({ id }).first()`.
 - **DO NOT** manually edit generated output files. Edit the source content or configuration files instead.

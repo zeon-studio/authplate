@@ -1,4 +1,17 @@
-export default function Layout({ children }: { children: React.ReactNode }) {
+import { getServerAuth } from "@/lib/auth/auth-server";
+import { redirect } from "next/navigation";
+
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await getServerAuth();
+
+  if (session) {
+    redirect("/");
+  }
+
   return (
     <div className="section">
       <div className="container">

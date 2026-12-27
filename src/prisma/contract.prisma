@@ -1,0 +1,146 @@
+// use prisma-8
+
+// PostgreSQL 15 or later. Raise this (up to +postgres18) to use newer features.
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+enum SubscriptionStatus {
+  @@type("pg/text@1")
+  ACTIVE = "ACTIVE"
+  CANCELED = "CANCELED"
+  PAST_DUE = "PAST_DUE"
+  PAUSED = "PAUSED"
+  TRIALING = "TRIALING"
+  LIFETIME = "LIFETIME"
+}
+
+enum PaymentStatus {
+  @@type("pg/text@1")
+  COMPLETED = "COMPLETED"
+  FAILED = "FAILED"
+  REFUNDED = "REFUNDED"
+  PENDING = "PENDING"
+}
+
+enum BillingCycle {
+  @@type("pg/text@1")
+  DAILY = "DAILY"
+  WEEKLY = "WEEKLY"
+  MONTHLY = "MONTHLY"
+  QUARTERLY = "QUARTERLY"
+  ANNUAL = "ANNUAL"
+  LIFETIME = "LIFETIME"
+}
+
+// BetterAuth required models
+model User {
+  id              String            @id @onCreate(cuid(2))
+  firstName       String // BetterAuth `name` field mapped here via fields config
+  lastName        String?
+  email           String            @unique
+  emailVerified   Boolean           @default(false)
+  image           String?
+  isTermsAccepted Boolean           @default(true)
+  provider        String            @default("CREDENTIALS")
+  customerId      String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @onCreate(now()) @onUpdate(now())
+  sessions        Session[]
+  accounts        Account[]
+  subscriptions   Subscription[]
+  payments        Payment[]
+  password        String?
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @onCreate(cuid(2))
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @onCreate(cuid(2))
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @onCreate(cuid(2))
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @onCreate(now()) @onUpdate(now())
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// Custom application models
+model Subscription {
+  id                String             @id @onCreate(cuid(2))
+  userId            String
+  user              User               @relation(fields: [userId], references: [id])
+  billingCycle      BillingCycle
+  orderId           String             @unique
+  planId            String
+  planName          String
+  status            SubscriptionStatus
+  startDate         DateTime
+  endDate           DateTime?
+  trialEndsAt       DateTime?
+  canceledAt        DateTime?
+  lastBillingDate   DateTime?
+  nextBillingDate   DateTime?
+  nextPaymentAmount Float?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @onCreate(now()) @onUpdate(now())
+  payments          Payment[]
+}
+
+model Payment {
+  id             String        @id @onCreate(cuid(2))
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  transactionId  String
+  discountId     String?
+  totalAmount    Float
+  earnings       Float
+  discountAmount Float?
+  taxAmount      Float
+  processingFee  Float
+  currency       String
+  status         PaymentStatus
+  paymentMethod  String?
+  orderId        String?       @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @onCreate(now()) @onUpdate(now())
+  subscription   Subscription? @relation(fields: [orderId], references: [orderId])
+}

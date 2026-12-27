@@ -193,10 +193,7 @@ describe("OTP schemas", () => {
 
   it("otpSchema rejects a code that isn't exactly 6 characters", () => {
     assert.strictEqual(otpSchema.safeParse({ otp: "12345" }).success, false);
-    assert.strictEqual(
-      otpSchema.safeParse({ otp: "1234567" }).success,
-      false,
-    );
+    assert.strictEqual(otpSchema.safeParse({ otp: "1234567" }).success, false);
   });
 
   it("otpVerifySchema requires both a valid email and a valid otp", () => {

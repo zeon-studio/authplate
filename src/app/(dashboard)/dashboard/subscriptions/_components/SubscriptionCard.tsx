@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CalendarClock, Clock } from "lucide-react";
-import { CancelSubscriptionDialog } from "./CancelSubscritpion";
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString("en-US", {
@@ -81,15 +80,6 @@ export default function SubscriptionCard({
 
           {/* Next Payment Info */}
           {paymentInfo}
-          {/* Cancel Subscription Button */}
-          {subscription.status === "ACTIVE" &&
-            subscription.billingCycle !== "LIFETIME" && (
-              <div className="pt-2">
-                <CancelSubscriptionDialog
-                  subscriptionId={subscription.orderId.toString()}
-                />
-              </div>
-            )}
         </div>
       </CardContent>
     </Card>

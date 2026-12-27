@@ -1,5 +1,5 @@
-import { PricingTier } from "@/actions/paddle/pricing-tier";
 import { getActiveSubscriptions } from "@/actions/subscriptions";
+import { PricingTier } from "@/config/pricing";
 import PricingCard from "@/layouts/components/PricingCard";
 import { getServerAuth } from "@/lib/auth/auth-server";
 import { redirect } from "next/navigation";
@@ -23,10 +23,8 @@ export default async function Page() {
       <div className="container">
         <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {PricingTier.map((tier) => {
-            const priceIds = Object.values(tier.priceId);
-
             const isActive = currentActiveSubscriptions.data.some(
-              (subscription) => priceIds.includes(subscription.planId),
+              (subscription) => subscription.planId === tier.id,
             );
 
             return (

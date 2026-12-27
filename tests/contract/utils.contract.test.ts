@@ -1,4 +1,4 @@
-import { PricingTier } from "@/actions/paddle/pricing-tier";
+import { PricingTier } from "@/config/pricing";
 import { cn } from "@/lib/utils/shadcn";
 import { humanize, plainify, slugify } from "@/lib/utils/textConverter";
 import dateFormat from "@/lib/utils/dateFormat";
@@ -121,10 +121,6 @@ describe("PricingTier data integrity", () => {
       assert.ok(tier.id, "tier is missing an id");
       assert.ok(Array.isArray(tier.features));
       assert.ok(tier.features.length > 0, `${tier.name} has no features`);
-      assert.ok(
-        tier.priceId && Object.keys(tier.priceId).length > 0,
-        `${tier.name} has no priceId mapping`,
-      );
     }
   });
 

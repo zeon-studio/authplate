@@ -1,22 +1,22 @@
 # Authplate
 
-A modern authentication boilerplate for Next.js with BetterAuth, PostgreSQL (Prisma), Stripe, and Paddle.
+A modern authentication boilerplate for Next.js with BetterAuth, and PostgreSQL (Prisma).
 
 ## Features
 
 - **Next.js 16+** with App Router
 - **BetterAuth** — credentials, Google, GitHub OAuth
-- **PostgreSQL** via Prisma 7 (Neon, Supabase, or any Postgres)
-- **Stripe & Paddle** payment integration
+- **PostgreSQL** via Prisma 8 (Neon, Supabase, or any Postgres 15+)
+- **Pricing, subscription and billing pages**, ready to connect to a payment provider
 - **OTP email verification** via Nodemailer
 - **Rate limiting**, dark/light mode, TypeScript, Tailwind CSS
 - **AI-agent ready** — generates `llms.txt`, `llms-full.txt` and a `.md` version of every public page
 
 ## Requirements
 
-- Node.js v20+
+- Node.js v24.11+
 - pnpm v11+
-- PostgreSQL database (Neon recommended)
+- PostgreSQL 15+ database (Neon recommended)
 
 ---
 
@@ -67,21 +67,14 @@ SENDER_PASSWORD="your_app_password"
 NEXT_PUBLIC_STRIPE_PUBLIC_KEY=""
 STRIPE_SECRET_KEY=""
 STRIPE_WEBHOOK_SECRET=""
-
-# Paddle
-PADDLE_API_KEY=""
-NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=""
-PADDLE_NOTIFICATION_WEBHOOK_SECRET=""
-NEXT_PUBLIC_PADDLE_ENV="sandbox"
 ```
 
 ### 3. Set up the database
 
-Generate the Prisma client and push the schema to your database:
+Create the tables in an empty database:
 
 ```bash
-pnpm db:generate
-pnpm db:push
+pnpm db:migrate
 ```
 
 ### 4. Run the dev server
@@ -96,34 +89,37 @@ App runs at [http://localhost:3000](http://localhost:3000).
 
 ## Database
 
-Authplate uses **PostgreSQL** with Prisma 7. Any Postgres provider works. [Neon](https://neon.tech) is recommended for serverless deployments (free tier available).
+Authplate uses **PostgreSQL** with Prisma 8. Any provider running Postgres 15 or later works. [Neon](https://neon.tech) is recommended for serverless deployments (free tier available).
 
 ### Scripts
 
 | Command | Description |
 | --- | --- |
-| `pnpm db:generate` | Regenerate Prisma client from schema |
-| `pnpm db:push` | Push schema to DB without migration files (dev/prototyping) |
-| `pnpm db:migrate` | Create and apply a named migration (dev) |
+| `pnpm db:generate` | Regenerate `contract.json` and `contract.d.ts` from the schema |
+| `pnpm db:push` | Update the DB to match the schema without migration files (dev/prototyping) |
+| `pnpm db:plan --name <name>` | Write a migration for the schema changes |
+| `pnpm db:migrate` | Apply pending migrations (dev) |
 | `pnpm db:migrate:prod` | Apply pending migrations (production deploys) |
 | `pnpm db:studio` | Open Prisma Studio visual editor |
 
 ### Schema changes
 
-After editing `prisma/schema.prisma`:
+After editing `src/prisma/contract.prisma`:
 
 ```bash
-# Development — creates a migration file + applies it
+# Write a migration for the change, review it, then apply it
+pnpm db:plan --name add_something
 pnpm db:migrate
 
-# Or push directly without migration files (prototyping only)
+# Or update the database directly without migration files (prototyping only)
 pnpm db:push
-
-# Regenerate the Prisma client
-pnpm db:generate
 ```
 
-> The generated client lives at `src/generated/prisma/` (gitignored). Always run `pnpm db:generate` after schema changes or a fresh `pnpm install`.
+> `db:plan` and `db:push` regenerate `src/prisma/contract.json` and `src/prisma/contract.d.ts` for you. Commit both files, along with `migrations/`.
+
+### Upgrading from Prisma 7
+
+Prisma 8 stores enums as text and dates as `timestamptz`, and neither `pnpm db:migrate` nor `pnpm db:push` can convert the tables Prisma 7 created. Export any data you need, drop the database, create it again, and run `pnpm db:migrate`.
 
 ---
 
@@ -151,21 +147,13 @@ Uses Nodemailer. For Gmail, create an [App Password](https://support.google.com/
 
 ## Payments
 
-Configure pricing tiers in `src/app/actions/paddle/pricing-tier.ts` (Paddle) or `src/config/stripe.ts` (Stripe).
+No payment provider is connected yet. What's included:
 
-### Paddle
+- Pricing tiers in `src/config/pricing.ts`, shown on the homepage after sign-in. Their buttons link to `/contact`.
+- `Subscription` and `Payment` tables, shown on `/dashboard/subscriptions` and `/dashboard/billing`.
+- The Stripe SDK (`src/lib/utils/stripe.ts`, `src/lib/utils/getStripe.ts`) and its env variables, as a starting point.
 
-1. Create a [Paddle account](https://paddle.com)
-2. Get `PADDLE_API_KEY` and `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` from the dashboard
-3. Set up a webhook pointing to `https://yourdomain.com/api/paddlehooks`
-4. Copy the webhook secret to `PADDLE_NOTIFICATION_WEBHOOK_SECRET`
-5. Set `NEXT_PUBLIC_PADDLE_ENV=sandbox` for testing, `production` for live
-
-### Stripe
-
-1. Get keys from the [Stripe Dashboard](https://dashboard.stripe.com/apikeys)
-2. Set up a webhook pointing to `https://yourdomain.com/api/stripe-hooks`
-3. Copy the webhook signing secret to `STRIPE_WEBHOOK_SECRET`
+To take payments, add a checkout and a webhook route that write to those tables. Store the tier's `id` as the subscription's `planId` so the matching pricing card shows as active.
 
 ---
 
@@ -204,14 +192,10 @@ docker run -p 3000:3000 \
   -e GITHUB_CLIENT_SECRET="..." \
   -e SENDER_EMAIL="..." \
   -e SENDER_PASSWORD="..." \
-  -e PADDLE_API_KEY="..." \
-  -e NEXT_PUBLIC_PADDLE_CLIENT_TOKEN="..." \
-  -e PADDLE_NOTIFICATION_WEBHOOK_SECRET="..." \
-  -e NEXT_PUBLIC_PADDLE_ENV="production" \
   authplate
 ```
 
-> `DATABASE_URL` is needed at build time (`prisma generate`) and at runtime. Pass it as both `--build-arg` and `-e`.
+> `DATABASE_URL` is needed at build time (`next build`) and at runtime. Pass it as both `--build-arg` and `-e`.
 
 ---
 

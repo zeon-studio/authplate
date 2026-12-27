@@ -12,8 +12,8 @@ There are multiple ways to add a page, depending on whether the content is stati
 This template uses Next.js **route groups** (parenthesized folders) to organize pages by access level:
 
 - **`(auth)`**: Unauthenticated pages — signin, signup, forgot-password. Uses a centered card layout.
-- **`(dashboard)`**: Authenticated pages — settings, billing, subscriptions. Uses a sidebar layout and redirects to `/sign-in` if not logged in.
-- **`(protected)`**: Other authenticated pages that don't use the dashboard sidebar (e.g., checkout).
+- **`(dashboard)`**: Authenticated pages — settings, billing, subscriptions. Uses a sidebar layout and redirects to `/signin` if not logged in.
+- **`(protected)`**: Other authenticated pages that don't use the dashboard sidebar (e.g., the pricing homepage).
 - **`[regular]`**: Catch-all for markdown-driven pages from `src/content/pages/`.
 
 ### Method 1: Adding a Markdown-Driven Page (Recommended for Content Pages)
@@ -106,7 +106,7 @@ If the page requires authentication and should appear in the dashboard sidebar:
    ```
    The `icon` value should be a valid Lucide icon name.
 
-4. **Route protection is automatic**: The `(dashboard)` layout (`src/app/(dashboard)/layout.tsx`) calls `getServerAuth()` and redirects unauthenticated users to `/sign-in`. No additional middleware is needed.
+4. **Route protection is automatic**: The `(dashboard)` layout (`src/app/(dashboard)/layout.tsx`) calls `getServerAuth()` and redirects unauthenticated users to `/signin`. No additional middleware is needed.
 
 ### Method 4: Adding a Protected Non-Dashboard Page
 

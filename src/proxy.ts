@@ -8,12 +8,11 @@ export async function proxy(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const sessionCookie = getSessionCookie(req);
 
+  // Always let the auth pages through. The cookie may be expired or invalid, and
+  // redirecting on it would loop with the pages that send such users to /signin.
+  // src/app/(auth)/layout.tsx redirects users whose session is valid.
   if (publicUrl.some((u) => pathname.startsWith(u))) {
-    if (sessionCookie) {
-      return NextResponse.redirect(new URL("/", origin));
-    } else {
-      return NextResponse.next();
-    }
+    return NextResponse.next();
   }
 
   // THIS IS NOT SECURE!
@@ -32,7 +31,6 @@ export const config = {
     "/",
     "/otp",
     "/forgot-password",
-    "/checkout",
     "/dashboard/:path*",
   ],
 };

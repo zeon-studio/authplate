@@ -1,5 +1,5 @@
-import { Tier } from "@/app/actions/paddle/type";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Tier } from "@/config/pricing";
 import Link from "next/link";
 
 export default function PricingCard({
@@ -9,7 +9,6 @@ export default function PricingCard({
   tier: Tier;
   isActive: boolean;
 }) {
-  const priceId = Object.values(tier.priceId)[0];
   return (
     <div
       key={tier.id}
@@ -59,13 +58,13 @@ export default function PricingCard({
 
         {!isActive && (
           <Link
-            href={priceId ? `/checkout/${priceId}` : `/contact`}
+            href="/contact"
             className={buttonVariants({
               className: "w-full text-base! h-auto py-2.5!",
               size: "lg",
             })}
           >
-            {priceId ? "Get Started" : "Contact us"}
+            Contact us
           </Link>
         )}
       </div>
