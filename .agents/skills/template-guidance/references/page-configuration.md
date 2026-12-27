@@ -18,6 +18,7 @@ This is the master configuration file for the site.
 - **`params`**: Contains global parameters like `contact_form_action` and `copyright` text.
 - **`navigation_button`**: Controls the header CTA button (`enable`, `label`, `link`).
 - **`metadata`**: Global SEO defaults (`meta_author`, `meta_image`, `meta_description`).
+- **`llms`**: Controls the files generated for AI agents (`generate_llms_txt`, `generate_llms_full_txt`, `generate_individual_md`). `exclude` lists paths to skip, including everything below them; `/` skips only the homepage. **Add new private or auth routes here.**
 
 ### `src/config/menu.json`
 

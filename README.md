@@ -10,6 +10,7 @@ A modern authentication boilerplate for Next.js with BetterAuth, PostgreSQL (Pri
 - **Stripe & Paddle** payment integration
 - **OTP email verification** via Nodemailer
 - **Rate limiting**, dark/light mode, TypeScript, Tailwind CSS
+- **AI-agent ready** — generates `llms.txt`, `llms-full.txt` and a `.md` version of every public page
 
 ## Requirements
 
@@ -165,6 +166,20 @@ Configure pricing tiers in `src/app/actions/paddle/pricing-tier.ts` (Paddle) or 
 1. Get keys from the [Stripe Dashboard](https://dashboard.stripe.com/apikeys)
 2. Set up a webhook pointing to `https://yourdomain.com/api/stripe-hooks`
 3. Copy the webhook signing secret to `STRIPE_WEBHOOK_SECRET`
+
+---
+
+## llms.txt & Markdown pages
+
+`pnpm build` converts the public pages to Markdown and writes these gitignored files to `public/`:
+
+- `/llms.txt` — index of all pages
+- `/llms-full.txt` — content of all pages in one file
+- `/about.md`, `/blog/post-1.md`, … — one file per page
+
+Pages also return their Markdown version when requested with an `Accept: text/markdown` header.
+
+Configure it under `llms` in `src/config/config.json`. `exclude` skips a path and everything below it (`/` skips only the homepage). The homepage is excluded by default because it requires a login; remove `/` from the list if you make it public. Links use `site.base_url`, so set that to your domain.
 
 ---
 

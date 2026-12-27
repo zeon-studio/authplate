@@ -58,6 +58,7 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
 - **Content Engine (Git-based CMS):**
   - Content collections located in `src/content/` (`about`, `blog`, `contact`, `homepage`, `pages`, `pricing`, `sections`).
   - Rendered dynamically via catch-all `src/app/[regular]/page.tsx` and `src/app/blog/` using `gray-matter`, `next-mdx-remote`, and `marked`.
+- **AI Agent Content (`llms.txt`):** `pnpm build` runs `scripts/llmsGenerator.mjs`, which writes `llms.txt`, `llms-full.txt` and a `.md` file per public page to `public/` (gitignored, never edit by hand). `next.config.ts` serves the `.md` version for `Accept: text/markdown` requests. Configure it in `src/config/config.json` → `llms`, and add new private routes to `llms.exclude`.
 - **Environment Variables:** Validated at runtime using Zod in [`src/lib/env.ts`](file:///Users/somrat/Development/Boilerplates/authplate/src/lib/env.ts).
 
 ---
@@ -151,6 +152,7 @@ The test suite is partitioned into three key domains:
 - **Service & Integration Tests (`tests/services/`):**
   - [`paddle.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/paddle.service.test.ts) — Tests Paddle payment SDK initialization and customer portal generation.
   - [`content.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/content.service.test.ts) — Tests markdown parser, frontmatter extraction, and taxonomy helpers.
+  - `llms.service.test.ts` — Tests the `llms.txt` / Markdown generator and the `Accept: text/markdown` rewrites.
 
 ### Available Test Commands
 
@@ -166,7 +168,7 @@ The test suite is partitioned into three key domains:
 
 Always run and verify before submitting changes:
 
-- `pnpm test` (Vitest test suite — 5 test files across `tests/contract/`, `tests/routes/`, `tests/services/`)
+- `pnpm test` (Vitest test suite — 6 test files across `tests/contract/`, `tests/routes/`, `tests/services/`)
 - `pnpm lint` (ESLint code quality check)
 - `pnpm format` (Prettier code formatting)
 - `pnpm db:generate` (Prisma client compilation)

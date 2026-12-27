@@ -7,7 +7,7 @@
   "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "node scripts/jsonGenerator.mjs && next dev",
-    "build": "node scripts/jsonGenerator.mjs && next build",
+    "build": "node scripts/jsonGenerator.mjs && next build && node scripts/llmsGenerator.mjs",
     "start": "next start",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "format": "prettier -w ./src",
@@ -22,6 +22,7 @@
     "db:migrate:prod": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "generate-json": "node scripts/jsonGenerator.mjs",
+    "generate-llms": "node scripts/llmsGenerator.mjs",
     "remove-darkmode": "node scripts/removeDarkmode.mjs && pnpm format"
   },
   "dependencies": {
@@ -70,6 +71,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
+    "node-html-parser": "^9.0.23",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
@@ -77,6 +79,7 @@
     "shadcn": "^4.24.1",
     "tailwind-bootstrap-grid": "^7.0.0",
     "tailwindcss": "^4.3.5",
+    "turndown": "^7.2.5",
     "typescript": "7.1.2",
     "vitest": "^5.1.2"
   }
