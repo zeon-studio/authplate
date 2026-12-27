@@ -137,7 +137,8 @@ Generates `llms.txt`, `llms-full.txt` and one `.md` file per public page in `pub
 
 Strips dark mode capabilities from the template.
 
-- **What it does**: Runs `scripts/removeDarkmode.mjs` to remove dark mode classes and styles, then auto-formats the code.
+- **What it does**: Runs `scripts/removeDarkmode.mjs` to remove the `dark:` classes, the `.dark` colors, the theme switcher, the dark logo and their settings, then auto-formats the code. If a customized file still has dark mode code, it lists the file and changes nothing.
+- **Afterwards**: Run `pnpm remove next-themes` if nothing else uses it.
 
 ## The `scripts/` Directory
 
