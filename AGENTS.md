@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -120,12 +120,14 @@ The [`template-guidance`](file:///Users/somrat/Development/Boilerplates/authplat
 When setting up or modifying database models, follow this exact sequence:
 
 1. **Initial Setup:**
+
    ```bash
    pnpm install
    pnpm db:generate
    pnpm db:push       # or pnpm db:migrate
    pnpm dev
    ```
+
 2. **Schema Changes:**
    - Edit [`prisma/schema.prisma`](file:///Users/somrat/Development/Boilerplates/authplate/prisma/schema.prisma)
    - Apply migration: `pnpm db:migrate` (or `pnpm db:push` for fast prototyping)
@@ -140,6 +142,7 @@ When setting up or modifying database models, follow this exact sequence:
 The test suite is powered by **Vitest** configured in [`vitest.config.mts`](file:///Users/somrat/Development/Boilerplates/authplate/vitest.config.mts) with Node environment simulation, path alias resolution, and Next.js mock headers in [`tests/setup.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/setup.ts).
 
 The test suite is partitioned into three key domains:
+
 - **Contract & Schema Tests (`tests/contract/`):**
   - [`validation.contract.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/contract/validation.contract.test.ts) — Validates Zod schemas (`userSchema`, `passwordSchema`, `loginUserSchema`, `registerUserSchema`, `otpSchema`, `otpVerifySchema`).
   - [`utils.contract.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/contract/utils.contract.test.ts) — Tests slugification, string utilities, and date formatting helpers.
@@ -149,7 +152,8 @@ The test suite is partitioned into three key domains:
   - [`paddle.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/paddle.service.test.ts) — Tests Paddle payment SDK initialization and customer portal generation.
   - [`content.service.test.ts`](file:///Users/somrat/Development/Boilerplates/authplate/tests/services/content.service.test.ts) — Tests markdown parser, frontmatter extraction, and taxonomy helpers.
 
-### Available Test Commands:
+### Available Test Commands
+
 - `pnpm test` — Run all test suites once (`vitest run`).
 - `pnpm test:watch` — Interactive watch mode for TDD.
 - `pnpm test:contract` — Run only contract and validation schema tests.
@@ -168,3 +172,10 @@ Always run and verify before submitting changes:
 - `pnpm db:generate` (Prisma client compilation)
 - `pnpm build` (Next.js production build)
 
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

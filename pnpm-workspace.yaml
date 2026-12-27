@@ -14,3 +14,4 @@ minimumReleaseAgeExclude:
   - '@hookform/resolvers@7.0.9'
   - lucide-react@1.79.0
   - marked@18.3.0
+  - nodemailer@11.4.1
